@@ -56,7 +56,7 @@ const check = (name, condition, detail) => {
   console.log(`FAIL  ${name}${detail === undefined ? '' : ` — ${detail}`}`)
 }
 
-/** The live catalog shape (probed on 2026-11-06 from session/modelCatalog). */
+/** The live catalog shape (probed on 2026-11-06; served as `models/catalog` since DSH 0.3). */
 const catalog = {
   default: { provider: 'dsh-provider-qoder', model: 'dfmodel', reasoningEffort: 'max' },
   groups: [
@@ -153,7 +153,7 @@ const permissions = {
   check('request: no selection means no request', chatgptEffortRequest('s', undefined, efforts, 0) === null)
   check('request: out-of-range index means no request', chatgptEffortRequest('s', { provider: 'p', model: 'm' }, efforts, 9) === null)
   check('request: the fragment calls selectModel', composer.includes('ctx.remote.session.selectModel(request)'))
-  check('request: the catalog is read from the host', composer.includes('ctx.remote.session.modelCatalog()'))
+  check('request: the catalog is read from the host', composer.includes('ctx.remote.models.catalog()'))
   check('request: a blank session starts from the catalog default', composer.includes('snapshot.value?.default'))
 }
 

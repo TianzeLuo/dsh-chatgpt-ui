@@ -2,9 +2,9 @@
 /**
  * Preset declaration test (M2).
  *
- * The `chat` preset is a YAML row the host loader parses and its registry
- * validates; a typo there fails at boot, in a log nobody reads. This test reads
- * the same file the loader reads and checks the two things that matter:
+ * The `chat` preset patches the built-in `preset-chat` row that DSH 0.3 adds in
+ * `@deepseek-ai/dsh-web-app`; a duplicate insert or a typo fails at boot. This
+ * test reads the same file the loader reads and checks the things that matter:
  *
  *   1. structure — one `@deepseek-ai/dsh-agent-preset` insert row with
  *      `config.id: chat`, the order/name/description fields, and the child list
@@ -77,7 +77,7 @@ function parsePreset(text) {
   for (const [index, line] of lines.entries()) {
     if (descriptionLines !== undefined) {
       const indent = line.length - line.trimStart().length
-      if (indent > 8) {
+      if (indent > 4) {
         descriptionLines.push(line.trim())
         continue
       }
@@ -86,17 +86,15 @@ function parsePreset(text) {
     }
     const indent = line.length - line.trimStart().length
     const content = line.trim()
-    if (/^- insert:$/.test(content)) continue
     if (/^- id: preset-chat$/.test(content)) continue
-    if (indent <= 6 && /^name: /.test(content) && preset.name === undefined) {
-      preset.name = content.slice('name: '.length).trim()
-      continue
-    }
-    if (indent === 8 && content === 'plugins:') {
+    // The row's module name (`@deepseek-ai/dsh-agent-preset`) is not the
+    // preset's display name, which lives under config at indent 4.
+    if (indent === 2 && /^name: /.test(content)) continue
+    if (indent === 4 && content === 'plugins:') {
       inPlugins = true
       continue
     }
-    if (indent <= 8 && content !== 'plugins:' && inPlugins) inPlugins = false
+    if (indent <= 4 && content !== 'plugins:' && inPlugins) inPlugins = false
     if (inPlugins && content.startsWith('- id: ')) {
       current = { id: content.slice(6).trim() }
       preset.plugins.push(current)
@@ -106,9 +104,10 @@ function parsePreset(text) {
       current.name = content.slice(6).trim().replace(/^['"]|['"]$/g, '')
       continue
     }
-    if (indent === 8 && content.startsWith('id: ')) preset.id = content.slice(4).trim()
-    if (indent === 8 && content.startsWith('order: ')) preset.order = content.slice(7).trim()
-    if (indent === 8 && content.startsWith('description: ')) {
+    if (indent === 4 && content.startsWith('id: ')) preset.id = content.slice(4).trim()
+    if (indent === 4 && content.startsWith('order: ')) preset.order = content.slice(7).trim()
+    if (indent === 4 && content.startsWith('name: ')) preset.name = content.slice('name: '.length).trim().replace(/^['"]|['"]$/g, '')
+    if (indent === 4 && content.startsWith('description: ')) {
       const value = content.slice(13).trim()
       if (value === '>-' || value === '>' || value === '|' || value === '|-') descriptionLines = []
       else preset.description = value
@@ -121,6 +120,10 @@ function parsePreset(text) {
 const patch = readFileSync(join(ROOT, 'presets/chat.patch.yml'), 'utf8')
 const preset = parsePreset(patch)
 
+check(
+  'patch replaces the built-in preset-chat row without inserting a duplicate',
+  !/^\s*- insert:/m.test(patch) && /^- id: preset-chat$/m.test(patch) && /^  name: '@deepseek-ai\/dsh-agent-preset'$/m.test(patch),
+)
 check('preset id is chat', preset.id === 'chat', preset.id)
 check('preset declares an order', preset.order === '5', preset.order)
 check('preset has a display name', typeof preset.name === 'string' && preset.name.length > 0)

@@ -109,3 +109,11 @@ Chat 会话固定为 `chat` preset：无 shell、无文件写、无子代理，�
 - 待确认：Chat 模式下是否连「项目」整段也隐藏。当前保守选择是保留该段（两种模式同一位
   置、同一顺序，只是 Chat 会话不出现在分组里），避免切换模式时侧栏重排。仅有 Chat 会话
   的项目因此保留分组标题并显示「暂无会话」，不会把用户项目藏起来。
+
+## 13. 升级到 DSH 0.3.0-rc.2 后的兼容调整
+
+- DSH 0.3 自带内置 `chat` 预设；本插件改为覆盖内置的 `preset-chat` 行，不再插入同名行，保留自己面向对话的 persona 与 `tool-ask-user`。
+- 模型目录改读 `models` Remote namespace；Work 输入卡等待 `remote.models` 就绪后才挂载。
+- Chat 只读策略通过宿主的权限服务读取当前预设，不再使用已弃用的 `sessionProjections.stateOf()`。
+- `engines.dsh` 下界改为 `>=0.3.0-rc.2`。更早的 DSH 版本没有内置 `preset-chat` 行，不再受支持。
+- 0.3 的列表项 / HOC 包装层与 React 19 变化需要真实页面复核；`npm run test:core` 覆盖预设、策略、模式与选择器契约。
