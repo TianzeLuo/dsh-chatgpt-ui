@@ -28,7 +28,7 @@ dsh plugin --profile web add github:TianzeLuo/dsh-chatgpt-ui
 | 项 | 值 |
 | --- | --- |
 | DSH | `>=0.3.0-rc.2`（只写下界） |
-| 验证于 | 0.3.0-rc.2（2026-12-14，核心测试通过） |
+| 验证于 | 0.4.0-rc.1（2026-12-28，核心测试通过，隔离 profile 页面挂载通过）；0.3.0-rc.2 此前验证 |
 | Node | `>=22.5` |
 | 平台 | WSL2 / Linux 已验证；Windows 未在当前版本复测 |
 

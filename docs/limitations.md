@@ -117,3 +117,11 @@ Chat 会话固定为 `chat` preset：无 shell、无文件写、无子代理，�
 - Chat 只读策略通过宿主的权限服务读取当前预设，不再使用已弃用的 `sessionProjections.stateOf()`。
 - `engines.dsh` 下界改为 `>=0.3.0-rc.2`。更早的 DSH 版本没有内置 `preset-chat` 行，不再受支持。
 - 0.3 的列表项 / HOC 包装层与 React 19 变化需要真实页面复核；`npm run test:core` 覆盖预设、策略、模式与选择器契约。
+
+## 14. 升级到 DSH 0.4.0-rc.1 后的兼容调整
+
+- `workspaceFiles` 的 `list` / `readBytes` 第二参在 0.4.0-alpha.3 起改为 `{ path, hostId? }`（WorkspaceLocation），并要求绝对路径；插件按启动清单 `window.__DSH_BOOT__.release.version` 切换新旧调用形状，0.3 仍传路径字符串。项目文件列表、文件选择器与全局搜索的文件结果沿用同一封装。
+- 会话内容搜索：0.4 移除了 `session/search` 与 `ctx.sessions.search`，改为 `ctx.sessions.searchStream({ query, archived: 'include' }, signal)`，返回 `matches` / `done` 帧；插件在 `search` 不存在时消费流式接口，不可用时仍回退到本地标题匹配并显示提示。
+- `remote.*` 服务键仍使用点号写法；0.4 保留静默规范化兼容，后续破坏性版本会移除，届时改成 `remote:` 即可。
+- 0.4 在 Chat 正文内重置 `--dsh-chat-content-width` 与 `--dsh-composer-card-max-width`；本皮肤的宽度规则用于消息列本身与输入区、首页、工作卡片，不在被重置范围内，保留原规则并待视觉复核。
+- 隔离 0.4 profile 启用本插件后页面挂载无 console error；搜索与文件 RPC 的形状由核心测试覆盖，真实文件与搜索交互尚未在 0.4 逐项点击复核。

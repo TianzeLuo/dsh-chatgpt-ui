@@ -19,7 +19,10 @@ import {
   chatgptFileAddress,
   chatgptMergeRecentFiles,
   chatgptReadRecentFiles,
-  chatgptWriteRecentFiles
+  chatgptWriteRecentFiles,
+  chatgptDshVersionAtLeast,
+  chatgptWorkspaceFilesLocationRequired,
+  chatgptWorkspaceFilesArgs
 } from '../lib/shared/project-core.mjs'
 
 let checks = 0
@@ -37,6 +40,18 @@ class MemoryStorage {
   getItem(key) { return this.map.has(key) ? this.map.get(key) : null }
   setItem(key, value) { this.map.set(key, String(value)) }
   removeItem(key) { this.map.delete(key) }
+}
+
+// 0. workspaceFiles 调用形状随 DSH 版本切换
+{
+  check('0.3 version below 0.4.0-alpha.3', !chatgptDshVersionAtLeast('0.3.0-rc.2', '0.4.0-alpha.3'))
+  check('0.4.0-alpha.2 still below the change', !chatgptWorkspaceFilesLocationRequired('0.4.0-alpha.2'))
+  check('0.4.0-alpha.3 uses WorkspaceLocation', chatgptWorkspaceFilesLocationRequired('0.4.0-alpha.3'))
+  check('0.4.0-rc.1 uses WorkspaceLocation', chatgptWorkspaceFilesLocationRequired('0.4.0-rc.1'))
+  check('0.5.0 uses WorkspaceLocation', chatgptWorkspaceFilesLocationRequired('0.5.0'))
+  check('missing version keeps the old shape', !chatgptWorkspaceFilesLocationRequired(undefined))
+  check('old list args stay path-based', JSON.stringify(chatgptWorkspaceFilesArgs('0.3.0-rc.2', 's', 'a.ts')) === JSON.stringify(['s', 'a.ts']))
+  check('new list args pass location', JSON.stringify(chatgptWorkspaceFilesArgs('0.4.0-rc.1', 's', 'a.ts', {})) === JSON.stringify(['s', { path: 'a.ts' }, {}]))
 }
 
 // 1. Instructions are browser-persisted, bounded, and per workspace.
